@@ -1,0 +1,23 @@
+{
+  "name": "@qf/composer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@qf/core": "0.1.0",
+    "@qf/motion": "0.1.0",
+    "@qf/stage": "0.1.0"
+  }
+}

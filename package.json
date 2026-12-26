@@ -1,0 +1,42 @@
+{
+  "name": "quickflow-engine-v3",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@11.17.0",
+  "engines": {
+    "node": ">=22.15",
+    "npm": ">=10"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/studio"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -p tsconfig.check.json --noEmit",
+    "lint": "eslint packages apps scripts tests",
+    "test": "tsx --tsconfig tsconfig.check.json --test tests/*.test.ts",
+    "check": "npm run build && npm run typecheck && npm run lint && npm test",
+    "studio": "npm run build && remotion studio apps/studio/src/index.ts --no-open",
+    "dev:packages": "tsc -b --watch",
+    "verify:preview": "npm run build && tsx scripts/verify-preview.ts"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "composite": false, "declaration": false, "noEmit": true },
+  "include": ["packages/*/src/**/*", "apps/studio/**/*.ts", "apps/studio/**/*.tsx", "scripts/**/*.ts", "tests/**/*.ts", "remotion.config.ts"],
+  "exclude": ["**/dist", "node_modules", "out"]
+}

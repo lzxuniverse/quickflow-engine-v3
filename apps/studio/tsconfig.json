@@ -1,0 +1,41 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": [
+    "src/**/*",
+    "fixtures/**/*"
+  ],
+  "references": [
+    {
+      "path": "../../packages/core"
+    },
+    {
+      "path": "../../packages/tokens"
+    },
+    {
+      "path": "../../packages/motion"
+    },
+    {
+      "path": "../../packages/stage"
+    },
+    {
+      "path": "../../packages/ui-sim"
+    },
+    {
+      "path": "../../packages/world-3d"
+    },
+    {
+      "path": "../../packages/flows"
+    },
+    {
+      "path": "../../packages/narrative"
+    },
+    {
+      "path": "../../packages/composer"
+    }
+  ]
+}
