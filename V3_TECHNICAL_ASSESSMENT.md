@@ -1,5 +1,9 @@
 # QuickFlow Engine V3 — Technical Assessment and Foundation Status
 
+## Subsequent owner instruction: shared package build workflow
+
+The owner authorized root `AGENTS.md` and a shared “Build video từ gói này” workflow: exact attachment, content-based ZIP acceptance independent of filename, episode identity from `BRIEF.md`, agent-authored normalization when required, isolated one-master project generation and bounded engineering QA. This is now implemented over current reusable modules; it does not authorize full-video rendering, Shorts, cloud/publishing or commercial extraction. See [operating instructions](AGENTS.md), [workflow](docs/PACKAGE_BUILD_WORKFLOW.md) and [actual synthetic verification](docs/PACKAGE_BUILD_VERIFICATION.md). Historical foundation-only scope below is not a new approval gate for this subsequently authorized workflow.
+
 ## Latest CEO correction: single-master policy
 
 This decision supersedes all earlier two-composition/Shorts recommendations and historical implementation records below. **CalendarWorkflow-16x9 is the only production registration** (1920×1080, 30 fps, 900 frames). Dedicated vertical shot/layout code is removed. Shorts extraction is the owner’s downstream YouTube workflow, not an engine output or maintenance obligation. Phone390 is a guarded Studio-only development mode; it never becomes a separate composition or render output.

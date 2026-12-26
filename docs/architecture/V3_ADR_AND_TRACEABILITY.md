@@ -3,6 +3,14 @@
 **Reference Assessment:** `V3_TECHNICAL_ASSESSMENT.md` (CX, 2026-12-26)  
 **Author:** AG (Lead System Architect)
 
+## ADR-012: owner-authorized package build workflow
+
+- **Decision:** Root [AGENTS.md](../../AGENTS.md) records the trigger “Build video từ gói này”. Select the exact request attachment, accept arbitrary filenames, validate ZIP contents and take the production ID only from `BRIEF.md`. A content-signed `quickflow.video.v1` document may have any filename; absent plans are authored by the agent from supplied creative documents, not demanded from the owner.
+- **Isolation:** Keep original input snapshots/inventory and authored plans; generate a separate one-master consumer project and browser bundle. Current public UI/world/flow/narrative modules remain topic-independent. No submitted package scripts/hooks or old fixture fallback are executed. No cross-episode imports.
+- **Recovery:** Content-address input/plan/engine versions, stream media hashes, verify artifact integrity before reuse, append an exact-input invocation receipt on every run, and preserve invalid/failed/owner-edited attempts rather than overwriting them.
+- **QA:** Engine build/type/lint/tests, generated-entry typecheck, local image/audio metadata, deterministic selection/focus/timeline checks, one composition metadata and at most four still-readiness frames. Warnings and deferred visual acceptance remain explicit. No full-video render or visual review loop.
+- **Scope:** This is an additional owner-authorized build workflow over Steps 1–2 modules, not authorization for WebGL, commercial extraction, paid services, publishing, commit or push. One master per isolated project uses the BRIEF ID; the calendar fixture stays a reference only. [Actual verification](../PACKAGE_BUILD_VERIFICATION.md) distinguishes synthetic pipeline testing from a real owner episode.
+
 ## CX reconciliation and CEO authorization record (2026-12-26)
 
 This section supersedes historical statuses below. CEO approved assessment R1–R7 corrections and **Steps 1–2 only**, explicitly allowing the bounded foundation while canonical `CREATIVE_PLAYBOOK.md` reconciliation remains pending. No reconstructed playbook, production episode, full render, cloud service, commit, push or commercial release is authorized.

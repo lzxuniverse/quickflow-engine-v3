@@ -5,6 +5,12 @@
 **Reviewer:** CX (Primary Implementation Engineer)  
 **Repository:** `quickflow-engine-v3`  
 
+## Current extension: package-driven build workflow
+
+The owner has now authorized a shared package intake/build/engineering-QA workflow in addition to the foundation fixture. [Root AGENTS.md](../../AGENTS.md) governs “Build video từ gói này”: use the exact selected attachment regardless of filename; identify its contents and episode ID from `BRIEF.md`; autonomously normalize supplied creative material and deliver an isolated render-ready project. See [workflow contract](../PACKAGE_BUILD_WORKFLOW.md) and [actual evidence](../PACKAGE_BUILD_VERIFICATION.md).
+
+The single-master rule applies **per isolated project**. `CalendarWorkflow-16x9` remains the foundation reference, not a mandatory production identity or scene. Each package project registers exactly one 1920×1080 / 30 fps master using the brief's episode ID and its authored duration. No root registration is added for every episode, no Shorts, and no full-video render is executed by the agent. Owner visual acceptance, optional 3D and commercial extraction remain separate/deferred.
+
 ---
 
 ## 1. Repository Audit & Creative Authority
@@ -116,7 +122,7 @@ V3 separates **Authored Intent** from **Compiled Frame Execution**:
 
 Export dimensions, viewing conditions, and authored variants are **separate concepts**:
 
-1. **Export Format (`ExportFormat`):** **16:9 (`1920×1080`) only**, 30 fps / 900 frames for the fixture. `CalendarWorkflow-16x9` is the sole registered production composition. Device viewing conditions do not create additional outputs.
+1. **Export Format (`ExportFormat`):** **16:9 (`1920×1080`) only**, 30 fps / 900 frames for the fixture. `CalendarWorkflow-16x9` is the sole foundation registration; each isolated package project instead has one registration with its BRIEF ID and authored duration. Device viewing conditions do not create additional outputs.
 2. **Reference Viewing Profile (`ViewingProfile`):** Defines the target physical display context (e.g., `smartphone-portrait` at `390px` CSS reference width, `smartphone-landscape`, `desktop`).
 3. **Minimum Projected Legibility:** Instead of a raw source-pixel floor (e.g., 28px at 1920px width shrinks to ~5.7px on a 390px phone), legibility is evaluated on the **projected bounding box at the reference display width**.
 4. **Authored Variants & `layoutMode`:**

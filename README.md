@@ -2,7 +2,20 @@
 
 Mobile-first cinematic technology storytelling foundation. CEO-authorized Steps 1–2: a reusable 30-second calendar-workflow engine fixture, not a production episode. Primary delivery is 16:9, including viewing inside a portrait-held phone. **One 16:9 master only.** It must remain understandable on desktop, tablet, landscape phones and portrait-held phones displaying the complete landscape video. Shorts extraction belongs to the owner’s downstream YouTube workflow; this engine does not build, maintain or export a Shorts composition.
 
-## Start Remotion Studio
+## Build video từ gói đính kèm
+
+Khi anh đính kèm một gói và nhắn **“Build video từ gói này”**, agent dùng đúng tệp đó, xác minh nội dung và lấy mã tập từ `BRIEF.md`; không phụ thuộc tên ZIP, kể cả `input(1).zip`. Agent tự đọc/chuẩn hóa phần sáng tạo, build project, chạy QA kỹ thuật và bàn giao. Chỉ hỏi khi thiếu đầu vào hoặc có quyết định biên tập thật sự chặn build. Quy tắc bền vững: [AGENTS.md](AGENTS.md); quy trình và hợp đồng hiện hỗ trợ: [PACKAGE_BUILD_WORKFLOW.md](docs/PACKAGE_BUILD_WORKFLOW.md).
+
+```powershell
+npm run video:inspect -- --input 'C:\Attachments\input(1).zip'
+npm run video:build -- --input 'C:\Attachments\input(1).zip'
+```
+
+Nếu gói chưa có manifest, agent tự soạn normalized plan từ nội dung đã giao và truyền `--plan`; không yêu cầu anh viết JSON. Đường dẫn trong ví dụ phải được thay bằng đúng tệp đính kèm thực tế.
+
+Kết quả nằm trong `out/builds/<mã tập từ BRIEF>/<build-key>/attempt-N/`, gồm project/asset, browser bundle, báo cáo và log QA, lệnh Studio và lệnh render cho chủ sở hữu. Mỗi project chỉ có **một master 16:9** với ID lấy từ brief. Không tự render MP4 toàn bộ, không tạo Shorts, không visual QA loop, không commit/push/publish. [Bằng chứng kiểm thử luồng](docs/PACKAGE_BUILD_VERIFICATION.md).
+
+## Start foundation reference Studio
 
 From `E:\Media\quickflow-engine-v3`:
 
@@ -15,7 +28,7 @@ Dependencies are already installed in the current workspace; `npm ci` is for a f
 
 | Composition ID | Size | Timing | Purpose |
 | :--- | :--- | :--- | :--- |
-| `CalendarWorkflow-16x9` | 1920×1080 | 30 fps / 900 frames | Sole production master |
+| `CalendarWorkflow-16x9` | 1920×1080 | 30 fps / 900 frames | Foundation reference master; isolated episode builds use the ID in BRIEF.md |
 
 For the development-only portrait-phone check, edit the sole composition’s Studio input props:
 

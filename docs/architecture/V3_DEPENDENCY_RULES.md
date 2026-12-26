@@ -2,6 +2,8 @@
 
 All workspaces in `quickflow-engine-v3` must obey a **strict, acyclic directed dependency graph (DAG)** enforced by lint rules, package export maps, negative import fixtures, and clean packed-consumer tests.
 
+**Package workflow extension:** Owner-authorized package builds are isolated consumers of `apps/studio/production/PackageVideo.tsx` and public package exports. Their content/assets/plans stay outside reusable packages, under ignored `out/builds/<BRIEF-id>/<key>/attempt-N/`. Intake/build tooling lives in `scripts/video`, never imported by production visual modules. Package scripts/hooks are not automatically executed. Each generated entry registers one master with its BRIEF ID; the fixture's `CalendarWorkflow-16x9` identity is not imposed on production episodes. The script-generated browser bundle does not establish commercial extraction proof.
+
 **Steps 1–2 implementation policy:** npm workspaces and a pinned npm lockfile are selected because npm is available locally; pnpm is not required. Current enforcement is graph-aware ESLint plus strict exports, project references, and negative lint/import fixtures. Clean packed-consumer tests remain **deferred Step 4**, not claimed as completed.
 
 Every production package is forbidden from importing `apps/*`, `qa/*`, `scripts/*`, `tests/*`, `episodes/*`, or `templates/*` by either package name or relative path. Visual siblings cannot import each other. Composer cannot statically import visual packages; the fixture supplies renderer callbacks.
@@ -26,7 +28,7 @@ Every production package is forbidden from importing `apps/*`, `qa/*`, `scripts/
 
 Future `tokens/react`, `motion/remotion`, visual `/remotion` and `/three`, and `stage/three` entries may add explicit host peers only in their own export graph. They are not built in Steps 1–2. Host React, JSX runtime, Remotion and the entire future Three stack must remain external to distributed builds; optional package peers do not excuse eager imports. Foundation installs no `three`, `@react-three/fiber`, or `@remotion/three`; bounded import checks verify current non-3D defaults only, not Step 3 adapter behavior.
 
-**Single-master policy:** `CalendarWorkflow-16x9` is the only production registration. No Shorts/vertical layout or delivery code is maintained. Phone390 lives in Studio-only preview code outside reusable packages; the rendering guard always selects the normal master for exports. Tests must assert this guard and the sole registration. Shared components and generic composition contracts remain reusable across topics/domains.
+**Single-master policy:** each isolated project has exactly one production registration. The foundation reference uses `CalendarWorkflow-16x9`; a package build uses its BRIEF episode ID. No Shorts/vertical layout or delivery code is maintained. Phone390 lives in Studio-only preview code outside reusable packages; the rendering guard always selects the normal master for exports. Tests must assert this guard and the sole registration per project. Shared components and generic composition contracts remain reusable across topics/domains.
 
 The fixture is a development-only consumer at `apps/studio/fixtures/calendar-workflow`, not an episode. Original interfaces/authorized assets are sufficient. No production `qf` identifier is assigned.
 

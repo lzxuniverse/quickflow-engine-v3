@@ -20,7 +20,10 @@
     "check": "npm run build && npm run typecheck && npm run lint && npm test",
     "studio": "npm run build && remotion studio apps/studio/src/index.ts --no-open",
     "dev:packages": "tsc -b --watch",
-    "verify:preview": "npm run build && tsx scripts/verify-preview.ts"
+    "verify:preview": "npm run build && tsx scripts/verify-preview.ts",
+    "video:inspect": "tsx --tsconfig tsconfig.check.json scripts/video/inspect.ts",
+    "video:build": "tsx --tsconfig tsconfig.check.json scripts/video/build.ts",
+    "video:selftest": "tsx --tsconfig tsconfig.check.json scripts/video/self-test.ts"
   },
   "dependencies": {
     "react": "19.3.1",

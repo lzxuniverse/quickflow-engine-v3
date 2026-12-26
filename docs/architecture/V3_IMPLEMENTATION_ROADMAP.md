@@ -2,6 +2,8 @@
 
 **Execution Rule:** CEO has approved technical direction subject to assessment R1–R7 and authorized **Steps 1–2 only**, including dependency installation and bounded engineering checks. Canonical playbook reconciliation remains pending under an explicit bounded-start authorization. Steps 3–5, full MP4 renders, cloud services, commercial publishing, commit and push are not authorized.
 
+**Subsequent owner authorization:** Implement the shared package intake/build workflow and root `AGENTS.md`. This adds exact-attachment content-based intake, BRIEF episode identity, agent-authored normalized plans when needed, isolated projects, local asset/audio checks and bounded engineering QA using current modules. It does not authorize full MP4 renders, Shorts, cloud/publishing, WebGL expansion or commercial extraction. Ordinary implementation/repair within this workflow needs no further broad approval. See [workflow](../PACKAGE_BUILD_WORKFLOW.md) and [verification](../PACKAGE_BUILD_VERIFICATION.md).
+
 ---
 
 ## 1. Staged Implementation Sequence
