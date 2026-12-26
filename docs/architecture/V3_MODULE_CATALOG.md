@@ -2,6 +2,12 @@
 
 This catalog defines the V3 package architecture, explicit entry-point splits (`pure` vs `react`/`remotion`/`three`), and TypeScript interface contracts.
 
+## Implemented package-build consumer
+
+`scripts/video/*` handles exact-input ZIP intake, BRIEF identity, content-signature plan selection, assets, isolated project generation and bounded engineering QA. `apps/studio/production/plan.ts` holds the serializable `quickflow.video.v1` consumer contract; `PackageVideo.tsx` composes public engine modules without importing calendar fixture content. `@qf/ui-sim/react` also provides a generic original `ContentSurface` over shared panel foundations, not a hardcoded chat metaphor. Uploaded local images/audio are explicit plan assets. Episode content stays in generated projects under ignored `out/builds/<brief-id>/...`, outside `packages/*`.
+
+This is repository-connected delivery and a browser bundle, **not** verified standalone commercial package extraction. Current kinds/limits and agent authoring responsibilities are documented in [package workflow](../PACKAGE_BUILD_WORKFLOW.md). Unsupported creative requirements must be implemented explicitly or reported accurately; there is no silent calendar fallback.
+
 > [!NOTE]
 > **Staged Scope:** Packages marked **Foundation Proof** are built first in Phases 1–3. Packages marked **Deferred Expansion** are specified here for architectural alignment but will only be implemented after the foundation proof passes CX & CEO review.
 

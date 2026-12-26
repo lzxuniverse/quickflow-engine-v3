@@ -1,0 +1,36 @@
+{
+  "schema": "quickflow.video.v1",
+  "title": "Synthetic package-build verification",
+  "assets": [
+    { "id": "mark", "kind": "image", "path": "assets/mark.svg" },
+    { "id": "silence", "kind": "audio", "path": "assets/silence.wav" }
+  ],
+  "audio": [{ "assetId": "silence", "startFrame": 0, "volume": 1 }],
+  "scenes": [
+    {
+      "id": "inspect",
+      "title": "Inspect the actual package.",
+      "caption": "The supplied content is the input.",
+      "durationFrames": 150,
+      "entities": [
+        { "id": "app", "kind": "panel", "title": "Input receiver", "body": "Read the supplied brief.", "essential": true, "rect": { "x": 64, "y": 210, "width": 1080, "height": 702 } },
+        { "id": "service", "kind": "service", "label": "Build service", "rect": { "x": 1400, "y": 400, "width": 240, "height": 288 } },
+        { "id": "mark", "kind": "image", "assetId": "mark", "rect": { "x": 1740, "y": 760, "width": 80, "height": 80 } }
+      ],
+      "flows": [{ "from": "app", "to": "service", "startFrame": 30, "endFrame": 110 }]
+    },
+    {
+      "id": "deliver",
+      "title": "Deliver the verified project.",
+      "caption": "One master. Recorded engineering evidence.",
+      "durationFrames": 150,
+      "transitionFrames": 24,
+      "entities": [
+        { "id": "app", "kind": "panel", "title": "Build result", "body": "Ready for owner review.", "essential": true, "rect": { "x": 720, "y": 210, "width": 1080, "height": 702 } },
+        { "id": "service", "kind": "service", "label": "Build service", "rect": { "x": 340, "y": 400, "width": 240, "height": 288 } },
+        { "id": "mark", "kind": "image", "assetId": "mark", "rect": { "x": 110, "y": 760, "width": 80, "height": 80 } }
+      ],
+      "flows": [{ "from": "service", "to": "app", "startFrame": 30, "endFrame": 110, "color": "#6df1b7" }]
+    }
+  ]
+}

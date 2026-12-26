@@ -127,7 +127,8 @@ test('sole registration stays 16:9 and phone development mode cannot enter rende
   const registered = RemotionRoot();
   assert.equal(registered.props.id, 'CalendarWorkflow-16x9');
   assert.equal(registered.props.width, 1920); assert.equal(registered.props.height, 1080);
-  assert.equal(registered.props.defaultProps.previewMode, 'master');
+  // Studio may persist the owner's last development preview choice in defaultProps.
+  assert.ok(['master', 'phone390'].includes(registered.props.defaultProps.previewMode));
   assert.equal(resolvePreviewMode('phone390', { isStudio: true, isRendering: false }), 'phone390');
   assert.equal(resolvePreviewMode('phone390', { isStudio: true, isRendering: true }), 'master');
   assert.equal(resolvePreviewMode('phone390', { isStudio: false, isRendering: true }), 'master');

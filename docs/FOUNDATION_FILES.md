@@ -1,5 +1,26 @@
 # Foundation Steps 1–2 — changed file inventory
 
+## Subsequent package-build workflow extension
+
+The owner subsequently authorized shared intake/build/engineering-QA automation. Added:
+
+- `AGENTS.md`
+- `scripts/video/extract_package.py`
+- `scripts/video/intake.ts`
+- `scripts/video/package-plan.ts`
+- `scripts/video/inspect.ts`
+- `scripts/video/media.ts`
+- `scripts/video/build.ts`
+- `scripts/video/self-test.ts`
+- `apps/studio/production/plan.ts`
+- `apps/studio/production/PackageVideo.tsx`
+- `tests/package-build.test.ts`
+- `docs/PACKAGE_BUILD_WORKFLOW.md`
+- `docs/PACKAGE_BUILD_VERIFICATION.md`
+- `docs/examples/video-plan.example.json`
+
+Updated README, npm scripts, Studio TypeScript inclusion, reusable UI status/panel/calendar behavior, foundation tests, and all five architecture documents. The calendar fixture now explicitly supplies its own calendar-specific status label. The owner's saved Studio preview preference is preserved. No new external dependency, production ID assignment, full MP4, thumbnail, commit or push was made. Generated self-test/intake/build artifacts stay under ignored `out/`.
+
 Paths are relative to the verified V3 repository. No commit or push was made. Existing architecture/assessment files were reconciled; source/configuration below was added. Generated `node_modules/`, package `dist/`, and `out/` artifacts are ignored and excluded.
 
 ## Latest single-master correction

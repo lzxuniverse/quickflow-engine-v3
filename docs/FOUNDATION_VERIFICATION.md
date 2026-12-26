@@ -1,5 +1,7 @@
 # Single-master foundation — current verification
 
+Package-driven build functionality was subsequently added under a new owner instruction. This document retains the foundation milestone evidence; current intake/production-project verification is in [PACKAGE_BUILD_VERIFICATION.md](PACKAGE_BUILD_VERIFICATION.md). The foundation fixture is not a production input fallback.
+
 This report supersedes the earlier three-composition milestone evidence. The latest CEO correction authorizes **one 16:9 long-form master only**. Steps 1–2 remain the bounded scope; canonical `CREATIVE_PLAYBOOK.md` reconciliation and owner visual acceptance remain pending. No playbook was reconstructed or production episode ID assigned.
 
 ## Delivery and development preview
