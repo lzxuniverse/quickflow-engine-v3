@@ -5,6 +5,12 @@ import { ease, interpolateRect, progress } from '@qf/motion';
 export interface BuildAsset { id: string; path: string; kind: 'image' | 'audio' }
 interface BaseEntity { id: string; rect: Rect; essential: boolean; focus?: Rect }
 export interface ChatEvents { typingStart: number; typingEnd: number; submitted: number; checking: number; answered: number }
+export type WorkflowTone = 'neutral' | 'accent' | 'magenta' | 'cyan' | 'success' | 'danger' | 'warning';
+export interface CardRow { label: string; value: string; tone?: WorkflowTone | undefined; activeAtFrame?: number | undefined }
+export interface CardAction { label: string; tone?: 'neutral' | 'primary' | 'danger' | undefined; activeAtFrame?: number | undefined; clickedAtFrame?: number | undefined }
+export interface PipelineNode { id: string; label: string; sublabel?: string | undefined; statusAt?: { frame: number; label: string; tone: WorkflowTone }[] | undefined }
+export interface PipelineHop { from: string; to: string; label: string; sublabel?: string | undefined; startFrame: number; endFrame: number; tone: WorkflowTone; blocked?: boolean | undefined }
+export interface ChecklistRule { label: string; detail: string; evaluateFrame: number; status: 'pass' | 'fail' | 'pending' }
 export type BuildEntity = BaseEntity & (
   | { kind: 'panel'; title: string; body: string }
   | { kind: 'text'; text: string; fontSize: number }
@@ -12,6 +18,9 @@ export type BuildEntity = BaseEntity & (
   | { kind: 'image'; assetId: string }
   | { kind: 'chat'; title: string; question: string; answer: string; resultLabel: string; checkingLabel: string; events: ChatEvents }
   | { kind: 'calendar'; title: string; day: string; rows: { id: string; time: string; label: string; available: boolean }[]; selectedId: string; highlightFrame: number }
+  | { kind: 'card'; eyebrow?: string | undefined; title: string; subtitle?: string | undefined; accent?: WorkflowTone | undefined; badge?: { text: string; tone: WorkflowTone; revealFrame?: number | undefined } | undefined; rows?: CardRow[] | undefined; actions?: CardAction[] | undefined; footer?: string | undefined; revealFrame?: number | undefined }
+  | { kind: 'pipeline'; title?: string | undefined; nodes: PipelineNode[]; hops: PipelineHop[] }
+  | { kind: 'checklist'; title: string; subtitle?: string | undefined; rules: ChecklistRule[]; decision?: { revealFrame: number; label: string; detail: string; tone: 'success' | 'danger' | 'warning' } | undefined }
 );
 export interface BuildFlow { from: string; to: string; via: string[]; startFrame: number; endFrame: number; color: string }
 export interface BuildScene {
@@ -107,6 +116,62 @@ export function normalizePlan(value: unknown, episodeId: string): VideoPlan {
           const highlightFrame = integer(e.highlightFrame, 'calendar.highlightFrame');
           if (!rows.length || rows.length > 3 || !rows.some((r) => r.id === selectedId) || highlightFrame >= durationFrames) throw new Error('Calendar needs 1–3 rows, a valid selection and in-range highlight frame');
           return { ...base, kind: 'calendar', title: text(e.title, 'calendar.title'), day: text(e.day, 'calendar.day'), rows, selectedId, highlightFrame };
+        }
+        case 'card': {
+          const tones = new Set(['neutral', 'accent', 'magenta', 'cyan', 'success', 'danger', 'warning']);
+          const tone = (v: unknown, at: string): WorkflowTone => { const s = text(v, at); if (!tones.has(s)) throw new Error(`${at}: invalid tone ${s}`); return s as WorkflowTone; };
+          const rows = e.rows === undefined ? undefined : array(e.rows, 'card.rows').map((v, idx) => {
+            const r = record(v, `card.rows[${idx}]`);
+            return { label: text(r.label, 'card.row.label'), value: text(r.value, 'card.row.value'), tone: r.tone === undefined ? undefined : tone(r.tone, 'card.row.tone'), activeAtFrame: r.activeAtFrame === undefined ? undefined : integer(r.activeAtFrame, 'card.row.activeAtFrame') };
+          });
+          const actions = e.actions === undefined ? undefined : array(e.actions, 'card.actions').map((v, idx) => {
+            const a = record(v, `card.actions[${idx}]`);
+            const actTone = a.tone === undefined ? undefined : String(a.tone);
+            if (actTone !== undefined && !['neutral', 'primary', 'danger'].includes(actTone)) throw new Error(`card.action.tone: invalid ${actTone}`);
+            return { label: text(a.label, 'card.action.label'), tone: actTone as 'neutral' | 'primary' | 'danger' | undefined, activeAtFrame: a.activeAtFrame === undefined ? undefined : integer(a.activeAtFrame, 'card.action.activeAtFrame'), clickedAtFrame: a.clickedAtFrame === undefined ? undefined : integer(a.clickedAtFrame, 'card.action.clickedAtFrame') };
+          });
+          const badge = e.badge === undefined ? undefined : (() => {
+            const b = record(e.badge, 'card.badge');
+            return { text: text(b.text, 'card.badge.text'), tone: tone(b.tone, 'card.badge.tone'), revealFrame: b.revealFrame === undefined ? undefined : integer(b.revealFrame, 'card.badge.revealFrame') };
+          })();
+          return { ...base, kind: 'card', eyebrow: e.eyebrow === undefined ? undefined : text(e.eyebrow, 'card.eyebrow'), title: text(e.title, 'card.title'), subtitle: e.subtitle === undefined ? undefined : text(e.subtitle, 'card.subtitle'), accent: e.accent === undefined ? undefined : tone(e.accent, 'card.accent'), badge, rows, actions, footer: e.footer === undefined ? undefined : text(e.footer, 'card.footer'), revealFrame: e.revealFrame === undefined ? undefined : integer(e.revealFrame, 'card.revealFrame') };
+        }
+        case 'pipeline': {
+          const tones = new Set(['neutral', 'accent', 'magenta', 'cyan', 'success', 'danger', 'warning']);
+          const tone = (v: unknown, at: string): WorkflowTone => { const s = text(v, at); if (!tones.has(s)) throw new Error(`${at}: invalid tone ${s}`); return s as WorkflowTone; };
+          const nodes = array(e.nodes, 'pipeline.nodes').map((v, idx) => {
+            const n = record(v, `pipeline.nodes[${idx}]`);
+            const statusAt = n.statusAt === undefined ? undefined : array(n.statusAt, 'pipeline.node.statusAt').map((s, si) => {
+              const st = record(s, `pipeline.node.statusAt[${si}]`);
+              return { frame: integer(st.frame, 'statusAt.frame'), label: text(st.label, 'statusAt.label'), tone: tone(st.tone, 'statusAt.tone') };
+            });
+            return { id: text(n.id, 'pipeline.node.id'), label: text(n.label, 'pipeline.node.label'), sublabel: n.sublabel === undefined ? undefined : text(n.sublabel, 'pipeline.node.sublabel'), statusAt };
+          });
+          unique(nodes.map((n) => n.id), 'pipeline.nodes');
+          const hops = array(e.hops, 'pipeline.hops').map((v, idx) => {
+            const h = record(v, `pipeline.hops[${idx}]`);
+            const from = text(h.from, 'hop.from'); const to = text(h.to, 'hop.to');
+            if (!nodes.some((n) => n.id === from) || !nodes.some((n) => n.id === to) || from === to) throw new Error('pipeline.hop endpoints must refer to distinct existing nodes');
+            const startFrame = integer(h.startFrame, 'hop.startFrame'); const endFrame = integer(h.endFrame, 'hop.endFrame', 1);
+            if (endFrame <= startFrame || endFrame > durationFrames) throw new Error('pipeline.hop range is outside scene bounds');
+            return { from, to, label: text(h.label, 'hop.label'), sublabel: h.sublabel === undefined ? undefined : text(h.sublabel, 'hop.sublabel'), startFrame, endFrame, tone: tone(h.tone, 'hop.tone'), blocked: h.blocked === true };
+          });
+          return { ...base, kind: 'pipeline', title: e.title === undefined ? undefined : text(e.title, 'pipeline.title'), nodes, hops };
+        }
+        case 'checklist': {
+          const rules = array(e.rules, 'checklist.rules').map((v, idx) => {
+            const r = record(v, `checklist.rules[${idx}]`);
+            const status = String(r.status);
+            if (!['pass', 'fail', 'pending'].includes(status)) throw new Error(`checklist.rule.status: invalid ${status}`);
+            return { label: text(r.label, 'rule.label'), detail: text(r.detail, 'rule.detail'), evaluateFrame: integer(r.evaluateFrame, 'rule.evaluateFrame'), status: status as 'pass' | 'fail' | 'pending' };
+          });
+          const decision = e.decision === undefined ? undefined : (() => {
+            const d = record(e.decision, 'checklist.decision');
+            const dtone = String(d.tone);
+            if (!['success', 'danger', 'warning'].includes(dtone)) throw new Error(`checklist.decision.tone: invalid ${dtone}`);
+            return { revealFrame: integer(d.revealFrame, 'decision.revealFrame'), label: text(d.label, 'decision.label'), detail: text(d.detail, 'decision.detail'), tone: dtone as 'success' | 'danger' | 'warning' };
+          })();
+          return { ...base, kind: 'checklist', title: text(e.title, 'checklist.title'), subtitle: e.subtitle === undefined ? undefined : text(e.subtitle, 'checklist.subtitle'), rules, decision };
         }
         default: throw new Error(`Unsupported entity kind: ${String(e.kind)}. Author/extend a compatible renderer; never silently substitute the calendar fixture.`);
       }

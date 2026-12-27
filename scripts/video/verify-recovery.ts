@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { resolve } from 'node:path';
+import { assertRepository, option } from './intake.js';
+import { fileDigest, readJson, safeOutput } from './build-files.js';
+import type { PipelineReport, StageRecord } from './stage-runner.js';
+
+const repository = assertRepository(); const args = process.argv.slice(2);
+const input = option(args, '--input'); const authored = option(args, '--plan');
+if (!input || !authored) throw new Error('Use the actual selected --input ZIP and existing --plan');
+const originalPath = resolve(authored); const inputPath = resolve(input);
+const originalBytes = readFileSync(originalPath);
+const original = JSON.parse(originalBytes.toString('utf8').replace(/^\uFEFF/, '')) as { episodeId: string; scenes: { id: string; durationFrames: number }[]; width: number };
+if (!/^qf[1-9]\d*$/.test(original.episodeId)) throw new Error('Verification must use an existing authored episode ID');
+const evidence = resolve(repository, 'out/recovery-verification', original.episodeId, randomUUID()); mkdirSync(evidence, { recursive: true });
+const inputSha = fileDigest(inputPath); const planSha = fileDigest(originalPath);
+const cases: Record<string, unknown>[] = [];
+async function invoke(name: string, extra: string[], expectedExit: number): Promise<{ report: PipelineReport; reportPath: string }> {
+  const logPath = resolve(evidence, `${name}.log`); let output = ''; let exceeded = false;
+  console.log(`VERIFY ${name}: start; log=${logPath}`);
+  const child = spawn(process.execPath, ['--import=tsx', resolve(repository, 'scripts/video/build.ts'), '--input', inputPath, ...extra], { cwd: repository, shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+  for (const stream of [child.stdout, child.stderr]) stream.on('data', (data: Buffer) => { appendFileSync(logPath, data); output += data.toString(); });
+  const heartbeat = setInterval(() => console.log(`VERIFY ${name}: running; see ${logPath}`), 15000);
+  const deadline = setTimeout(() => {
+    exceeded = true;
+    if (process.platform === 'win32' && child.pid) spawn('taskkill.exe', ['/PID', String(child.pid), '/T', '/F'], { shell: false, windowsHide: true, stdio: 'ignore' }).on('error', () => child.kill('SIGKILL'));
+    else child.kill('SIGKILL');
+  }, 300000);
+  const exit = await new Promise<number | null>((done, fail) => { child.on('error', fail); child.on('close', done); });
+  clearTimeout(deadline); clearInterval(heartbeat);
+  assert.equal(exceeded, false, `Verification command exceeded its 300s budget: ${name}`);
+  assert.equal(exit, expectedExit, `${name}: unexpected exit; see ${logPath}\n${output.slice(-3000)}`);
+  // Nested npm tests may emit their own stage reports; only the pipeline owns this marker.
+  const reports = [...output.matchAll(/^PIPELINE_REPORT:\s*(.+)$/gm)];
+  assert.ok(reports.length, `${name}: missing observable report`);
+  const reportPath = safeOutput(reports.at(-1)![1]!.trim(), repository);
+  const report = readJson<PipelineReport>(reportPath);
+  cases.push({ name, exitCode: exit, logPath, reportPath, status: report.status, lastCompletedStage: report.lastCompletedStage });
+  console.log(`VERIFY ${name}: PASS (${report.status}); report=${reportPath}`);
+  return { report, reportPath };
+}
+const validation = (r: PipelineReport): StageRecord => r.stages.find((s) => s.name === 'validate-authored-plan')!;
+const intake = (r: PipelineReport): StageRecord => r.stages.find((s) => s.name === 'package-intake')!;
+try {
+  const invalidPath = resolve(evidence, 'invalid-plan-copy.json');
+  const invalid = { ...original, width: 1080 };
+  writeFileSync(invalidPath, JSON.stringify(invalid, null, 2));
+  writeFileSync(resolve(evidence, 'invalid-plan-original.json'), JSON.stringify(invalid, null, 2));
+  const error = await invoke('validation-error', ['--plan', invalidPath, '--stop-after', 'validate-authored-plan'], 1);
+  assert.equal(error.report.status, 'failed'); assert.equal(error.report.lastCompletedStage, 'package-intake');
+  assert.equal(validation(error.report).error?.code, 'PLAN_SCHEMA_ERROR');
+  assert.ok(readFileSync(validation(error.report).logPath).length > 0);
+  const errorIntakeStart = intake(error.report).startedAt;
+  writeFileSync(invalidPath, originalBytes);
+  const errorResume = await invoke('error-resume', ['--plan', invalidPath, '--resume', error.reportPath, '--stop-after', 'validate-authored-plan'], 0);
+  assert.equal(errorResume.reportPath, error.reportPath); assert.equal(errorResume.report.status, 'paused');
+  assert.equal(intake(errorResume.report).startedAt, errorIntakeStart); assert.ok(intake(errorResume.report).reusedCount! >= 1);
+  assert.equal(validation(errorResume.report).status, 'passed'); assert.equal(validation(errorResume.report).attempt, 2);
+  assert.ok(errorResume.report.history.some((s) => s.name === 'validate-authored-plan' && s.status === 'failed'));
+  const timeoutPath = resolve(evidence, 'timeout-plan-copy.json'); writeFileSync(timeoutPath, originalBytes);
+  const timeout = await invoke('validation-timeout', ['--plan', timeoutPath, '--validate-timeout-ms', '1', '--stop-after', 'validate-authored-plan'], 1);
+  assert.equal(validation(timeout.report).status, 'timed-out'); assert.equal(timeout.report.lastCompletedStage, 'package-intake');
+  const timeoutResult = readJson<{ error: { code: string; details: { workerClosed: boolean } } }>(validation(timeout.report).resultPath);
+  assert.equal(timeoutResult.error.code, 'STAGE_TIMEOUT'); assert.equal(timeoutResult.error.details.workerClosed, true);
+  const timeoutIntakeStart = intake(timeout.report).startedAt;
+  const timeoutResume = await invoke('timeout-resume', ['--plan', timeoutPath, '--resume', timeout.reportPath, '--validate-timeout-ms', '30000', '--stop-after', 'validate-authored-plan'], 0);
+  assert.equal(timeoutResume.reportPath, timeout.reportPath); assert.equal(intake(timeoutResume.report).startedAt, timeoutIntakeStart);
+  assert.equal(validation(timeoutResume.report).status, 'passed'); assert.equal(validation(timeoutResume.report).attempt, 2);
+  assert.ok(timeoutResume.report.history.some((s) => s.status === 'timed-out'));
+  let start = 0; const requested = option(args, '--scene-ids')?.split(','); const frames: number[] = [];
+  for (const scene of original.scenes) { if (requested?.includes(scene.id)) frames.push(start + Math.floor(scene.durationFrames / 2)); start += scene.durationFrames; }
+  if (requested) assert.equal(frames.length, requested.length, 'Every requested affected scene must exist');
+  const fullArgs = ['--plan', originalPath]; if (frames.length) fullArgs.push('--readiness-frames', frames.join(','));
+  const resumeToDeliveryArgs = ['--plan', timeoutPath, '--resume', timeout.reportPath];
+  if (frames.length) resumeToDeliveryArgs.push('--readiness-frames', frames.join(','));
+  const resumedDelivery = await invoke('timeout-resume-to-delivery', resumeToDeliveryArgs, 0);
+  assert.equal(resumedDelivery.reportPath, timeout.reportPath);
+  assert.ok(['ready', 'ready-with-warnings'].includes(resumedDelivery.report.status));
+  assert.equal(intake(resumedDelivery.report).startedAt, timeoutIntakeStart);
+  assert.ok(validation(resumedDelivery.report).reusedCount! >= 1);
+  assert.equal(resumedDelivery.report.blocker, undefined);
+  const complete = await invoke('actual-episode-build', fullArgs, 0);
+  assert.ok(['ready', 'ready-with-warnings'].includes(complete.report.status));
+  assert.equal(complete.report.episodeId, original.episodeId); assert.equal(validation(complete.report).status, 'passed');
+  const metadata = complete.report.stages.find((s) => s.name === 'composition-metadata')!.data as { composition: { id: string; durationInFrames: number } };
+  assert.equal(metadata.composition.id, original.episodeId); assert.equal(metadata.composition.durationInFrames, start);
+  const before = statSync(complete.reportPath).mtimeMs;
+  const reused = await invoke('completed-build-reuse', fullArgs, 0);
+  assert.equal(reused.reportPath, complete.reportPath); assert.equal(statSync(complete.reportPath).mtimeMs, before);
+  assert.equal(fileDigest(originalPath), planSha); assert.equal(fileDigest(inputPath), inputSha);
+  const result = { status: 'passed', episodeId: original.episodeId, input: inputPath, inputSha256: inputSha, authoredPlan: originalPath, authoredPlanSha256: planSha, sourceInputsUnchanged: true, cases, actualBuildReport: complete.reportPath, affectedSceneIds: requested ?? null, readinessFrames: frames, timeoutMethod: 'Actual valid episode copy with 1ms deadline, including process startup; no claim that original normalization intrinsically hangs.', visualInspection: false, fullVideoRender: false };
+  const resultPath = resolve(evidence, 'verification.json'); writeFileSync(resultPath, JSON.stringify(result, null, 2));
+  const latest = resolve(repository, 'out/recovery-verification', original.episodeId, 'latest.json'); writeFileSync(latest, JSON.stringify({ verification: resultPath, actualBuildReport: complete.reportPath }, null, 2));
+  console.log(`RECOVERY_VERIFICATION: ${resultPath}`);
+} catch (error) {
+  writeFileSync(resolve(evidence, 'verification-failed.json'), JSON.stringify({ status: 'failed', cases, error: error instanceof Error ? error.message : String(error) }, null, 2));
+  throw error;
+}

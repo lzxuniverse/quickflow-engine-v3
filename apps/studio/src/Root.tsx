@@ -13,7 +13,7 @@ function StudioMaster({ previewMode, showGuides }: StudioProps) {
 }
 export function RemotionRoot() {
   return <Composition id="CalendarWorkflow-16x9" component={StudioMaster} width={1920} height={1080} fps={fixture.fps} durationInFrames={fixture.durationInFrames} defaultProps={{
-    previewMode: 'phone390',
-    showGuides: false,
+    previewMode: 'master',
+    showGuides: true,
   }} />;
 }

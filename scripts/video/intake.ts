@@ -22,7 +22,8 @@ export function parseEpisodeId(brief: string): string {
     const field = /^(?:[-|]\s*)?(?:episode[_ -]?id|production[_ -]?id|episode|mã\s*tập|ma\s*tap|id\s*tập)\s*[:=|]\s*["']?([^\s"'|]+)["']?(?:\s*\|)?\s*$/i.exec(line);
     const heading = /^#{1,2}\s+(qf\d+)(?:\s|$|[—–:])/i.exec(line);
     if (field) candidates.push(field[1]!);
-    else if (heading) candidates.push(heading[1]!);
+    // Heading typography may use QF5; canonical production paths remain lowercase qf5.
+    else if (heading) candidates.push(heading[1]!.toLowerCase());
   }
   const ids = [...new Set(candidates)];
   if (ids.length !== 1) throw new Error(`BRIEF.md must declare one unambiguous episode ID; found ${ids.length}. Do not infer an ID from the attachment name.`);

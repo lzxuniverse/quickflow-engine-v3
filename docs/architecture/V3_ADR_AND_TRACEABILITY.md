@@ -3,6 +3,14 @@
 **Reference Assessment:** `V3_TECHNICAL_ASSESSMENT.md` (CX, 2026-12-26)  
 **Author:** AG (Lead System Architect)
 
+## ADR-013: observable, bounded and resumable production steps
+
+- Owner requested repair of the shared ZIP → authored validation → Studio flow using the existing QF5 package/plan. The code now separates source selection from authored validation and runs steps in owned child workers with real deadlines, live logs, structured results and verified per-step checkpoints.
+- Validation defaults to 30s, other steps to 180s. Timeout terminates the owned process tree and records worker closure, not a detached Promise race. Completed dependencies are reused only when signatures/artifact hashes match; failed stages get new immutable attempt folders. Plan-content corrections invalidate validation/downstream while retaining valid intake. Old failure history remains; recovered runs clear the active blocker.
+- `PIPELINE_REPORT` / `PIPELINE_STATUS` identify the production run independently of nested test reports. `DELIVERY.json` records actual generated entry/bundle locations. No episode-specific branching is added to the shared build engine.
+- Heading typography `QF5` maps to canonical `qf5` without assigning a new episode number; conflicting brief IDs remain errors. Original QF5 ZIP and authored plan stay unchanged.
+- Actual pass/error/timeout/resume-to-delivery evidence and Studio availability belong in [AG handoff](../AG_HANDOFF_QF5_VALIDATION.md). This is engineering verification, not owner visual acceptance, full MP4 render or a creative playbook change.
+
 ## ADR-012: owner-authorized package build workflow
 
 - **Decision:** Root [AGENTS.md](../../AGENTS.md) records the trigger “Build video từ gói này”. Select the exact request attachment, accept arbitrary filenames, validate ZIP contents and take the production ID only from `BRIEF.md`. A content-signed `quickflow.video.v1` document may have any filename; absent plans are authored by the agent from supplied creative documents, not demanded from the owner.

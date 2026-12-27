@@ -1,8 +1,8 @@
 # Approved visual reference
 
-`QuickFlow_V3_Visual_Proof.mp4` is the **CEO-approved 30-second QuickFlow V3 visual demo**, confirmed by the CEO as the same approved demo previously discussed under the longer `QuickFlow_V3_Visual_Proof_30s.mp4` name. Its canonical repository path is `references/QuickFlow_V3_Visual_Proof.mp4`. No filename/provenance question remains open. No byte identity with an unavailable differently named artifact is claimed.
+`QuickFlow_V3_Visual_Proof.mp4` is an experimental **30-second QuickFlow V3 visual demo** illustrating the storytelling principle of explaining a workflow through actions and state changes. Its canonical repository path is `references/QuickFlow_V3_Visual_Proof.mp4`.
 
-Learn its visual language: contextual UI actions, technical objects, request/response flows, and authored focus changes. Adapt compositions and visual techniques to each topic/domain; the chat–service–calendar arrangement is a reference example, not a mandatory template. Keep this video as reference material only; implement the workflow with reusable Remotion components. Do not embed the reference video into the fixture or use pre-rendered frames as scene substitutes.
+Reference only that storytelling principle (actions, state changes, and purposeful focus shifts). **Never** use the demo's layout, UI frame (`1000×650` two-panel arrangement), perspective, or pacing as the default for production videos. Design each scene's layout, viewpoint, and components to serve what the viewer needs to understand in that workflow. Keep this video as reference material only; do not embed the reference video into production builds or use pre-rendered frames as scene substitutes.
 
 Original recognizable chat/calendar interfaces or authorized user-provided assets are sufficient. Exact proprietary UI replication is not required. The canonical `CREATIVE_PLAYBOOK.md` remains unavailable; this reference and CEO supplements authorize the bounded foundation without replacing that playbook.
 
