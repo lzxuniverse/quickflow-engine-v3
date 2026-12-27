@@ -1,5 +1,7 @@
 # Bằng chứng triển khai luồng build chung
 
+**Cập nhật tiếp theo:** luồng đã được kiểm chứng trên QF5 thật, gồm pass/error/timeout, resume đến delivery và Remotion Studio. Xem [bàn giao AG](AG_HANDOFF_QF5_VALIDATION.md) cho bằng chứng report v2; các kết quả tổng hợp bên dưới là lịch sử của phiên bản luồng đầu tiên.
+
 Repo được xác minh: `E:\Media\quickflow-engine-v3`. Đã tạo `AGENTS.md` cạnh `README.md` và triển khai bộ nhận gói, chuẩn hóa plan, sinh project, dựng bundle và QA kỹ thuật. Đây là tác vụ thiết lập; **không có gói sản xuất thật của chủ sở hữu được build trong lượt này**.
 
 ## Kết quả thực tế

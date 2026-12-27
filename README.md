@@ -15,6 +15,8 @@ Nếu gói chưa có manifest, agent tự soạn normalized plan từ nội dung
 
 Kết quả nằm trong `out/builds/<mã tập từ BRIEF>/<build-key>/attempt-N/`, gồm project/asset, browser bundle, báo cáo và log QA, lệnh Studio và lệnh render cho chủ sở hữu. Mỗi project chỉ có **một master 16:9** với ID lấy từ brief. Không tự render MP4 toàn bộ, không tạo Shorts, không visual QA loop, không commit/push/publish. [Bằng chứng kiểm thử luồng](docs/PACKAGE_BUILD_VERIFICATION.md).
 
+Luồng mặc định hiện có **log và checkpoint từng bước**: validate chạy trong worker riêng, deadline mặc định 30 giây, heartbeat và `result.json` cho cả pass/lỗi/timeout. `PIPELINE_REPORT` xác định báo cáo build chính; `DELIVERY.json` trỏ đến project/bundle thực tế. Chạy lại tự dùng checkpoint hợp lệ, hoặc truyền `--resume '<BUILD_REPORT.json>'`. Chi tiết cờ timeout/stop-after và bài kiểm chứng recovery: [workflow](docs/PACKAGE_BUILD_WORKFLOW.md). [Bàn giao QF5 đã kiểm chứng cho AG](docs/AG_HANDOFF_QF5_VALIDATION.md).
+
 ## Start foundation reference Studio
 
 From `E:\Media\quickflow-engine-v3`:

@@ -23,7 +23,8 @@
     "verify:preview": "npm run build && tsx scripts/verify-preview.ts",
     "video:inspect": "tsx --tsconfig tsconfig.check.json scripts/video/inspect.ts",
     "video:build": "tsx --tsconfig tsconfig.check.json scripts/video/build.ts",
-    "video:selftest": "tsx --tsconfig tsconfig.check.json scripts/video/self-test.ts"
+    "video:selftest": "tsx --tsconfig tsconfig.check.json scripts/video/self-test.ts",
+    "video:verify-recovery": "tsx --tsconfig tsconfig.check.json scripts/video/verify-recovery.ts"
   },
   "dependencies": {
     "react": "19.3.1",
